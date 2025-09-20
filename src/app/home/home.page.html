@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar class="custom-toolbar">
+    <div class="header-logo-container">
+      <img src="assets/hei.png" alt="Logo Hei Yu Bai" class="header-logo" />
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-bg-bamboo"></div>
+
+  <div class="summary-container" aria-label="Resumen de mesas">
+    <div class="summary">
+      <b>Mesas:</b>
+      <ion-icon name="grid-outline" class="summary-icon"></ion-icon>
+      <span class="summary-text">
+        <b>Total:</b> {{ data.total }}
+        <span class="dot">•</span>
+        <b>Libres:</b> <span class="libre-count">{{ data.libres }}</span>
+        <span class="dot">•</span>
+        <b>Ocupadas:</b> <span class="ocupada-count">{{ data.ocupadas }}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="mesas-list" aria-label="Listado de mesas">
+    <ion-card
+      *ngFor="let mesa of data.mesas"
+      [ngClass]="mesa.estado"
+      tabindex="0"
+      aria-label="Mesa {{ mesa.numero_mesa }} {{ mesa.estado }}"
+      [routerLink]="['/catalogo', mesa.idm]"
+      style="cursor:pointer"
+    >
+      <ion-card-header>
+        <ion-card-title class="mesa-title">
+          <ion-icon name="restaurant-outline" class="mesa-icon"></ion-icon>
+          Mesa {{ mesa.numero_mesa }}
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content class="card-content-center">
+        <div class="estado-row">
+          <span class="estado-label">Estado:</span>
+          <span
+            [ngClass]="mesa.estado"
+            class="mesa-estado"
+            aria-label="Estado {{ mesa.estado }}"
+          >
+            {{ mesa.estado === 'libre' ? 'Libre' : 'Ocupada' }}
+          </span>
+        </div>
+
+        <div *ngIf="mesa.fecha" class="date-text">
+          <ion-icon name="time-outline"></ion-icon>
+          <span>{{ mesa.fecha }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

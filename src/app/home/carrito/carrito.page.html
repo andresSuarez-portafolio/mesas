@@ -1,0 +1,53 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Carrito</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <ion-list *ngIf="carrito.length > 0; else emptyCarrito">
+
+    <ion-item *ngFor="let item of carrito">
+      <ion-thumbnail slot="start">
+        <img [src]="item.imagen" />
+      </ion-thumbnail>
+      <ion-label>
+        <h2>{{ item.nombre }}</h2>
+        <p>{{ item.descripcion }}</p>
+        <p><strong>{{ item.precio | currency:'COP':'symbol' }}</strong></p>
+      </ion-label>
+
+      <!-- Botones contador -->
+      <div class="contador">
+        <ion-button color="danger" (click)="decrementar(item)">-</ion-button>
+        <ion-badge color="dark">{{ item.cantidad }}</ion-badge>
+        <ion-button color="success" (click)="incrementar(item)">+</ion-button>
+      </div>
+    </ion-item>
+
+  </ion-list>
+
+  <!-- Carrito vacío -->
+  <ng-template #emptyCarrito>
+    <div class="empty-carrito">
+      <ion-icon name="cart-outline" size="large"></ion-icon>
+      <p>No hay productos en el carrito</p>
+    </div>
+  </ng-template>
+
+  <!-- Total -->
+  <ion-card *ngIf="carrito.length > 0">
+    <ion-card-content>
+      <h2>Total: {{ calcularTotal() | currency:'COP':'symbol' }}</h2>
+      <ion-button expand="block" color="success" (click)="finalizarCompra()">
+        <ion-icon name="cash-outline" slot="start"></ion-icon>
+        Finalizar Compra
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
