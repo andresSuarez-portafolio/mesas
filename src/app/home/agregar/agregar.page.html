@@ -46,6 +46,24 @@
             <ion-input type="url" [(ngModel)]="producto.imagen" name="imagen" placeholder="https://..." required></ion-input>
           </ion-item>
 
+          <ion-item>
+            <ion-label>Categoría</ion-label>
+            <ion-select [(ngModel)]="producto.categoria" name="categoria" required>
+              <ion-select-option *ngFor="let cat of categorias" [value]="cat.id">
+                {{ cat.nombre }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label>Tipo de Producto</ion-label>
+            <ion-select [(ngModel)]="producto.tipoProducto" name="tipoProducto" required>
+              <ion-select-option *ngFor="let tipo of tiposProducto" [value]="tipo">
+                {{ tipo }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
         </ion-list>
 
         <ion-button expand="block" color="success" class="ion-margin-top" type="submit">

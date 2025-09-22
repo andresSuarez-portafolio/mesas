@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -7,15 +7,9 @@ import {
   IonLabel, IonThumbnail, IonBadge, IonCard,
   IonCardContent, IonButton, IonIcon
 } from '@ionic/angular/standalone';
-
-interface Producto {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  precio: number;
-  cantidad: number;
-  imagen?: string;
-}
+import { CartService, CartItem } from '../../services/cart.service';
+import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-carrito',
@@ -30,31 +24,67 @@ interface Producto {
     IonCardContent, IonButton, IonIcon
   ]
 })
-export class CarritoPage {
-  carrito: Producto[] = [
-    { id: 1, nombre: 'Mediano', descripcion: 'Delicioso arroz', precio: 30000, cantidad: 1, imagen: 'assets/bamboo.png' },
-    { id: 2, nombre: 'Cuarto', descripcion: 'Porción pequeña', precio: 20000, cantidad: 0, imagen: 'assets/bamboo.png' },
-    { id: 3, nombre: 'Entero', descripcion: 'Para toda la familia', precio: 50000, cantidad: 0, imagen: 'assets/bamboo.png' },
-  ];
+export class CarritoPage implements OnInit, OnDestroy {
+  carrito: CartItem[] = [];
+  total: number = 0;
+  private cartSubscription: Subscription | undefined;
 
-  // Aumentar cantidad
-  incrementar(item: Producto) {
-    item.cantidad++;
+  constructor(private cartService: CartService, private router: Router) {}
+
+  ngOnInit() {
+    this.cartSubscription = this.cartService.cart$.subscribe(items => {
+      this.carrito = items;
+      this.total = this.cartService.getTotalPrice();
+    });
   }
 
-  // Disminuir cantidad
-  decrementar(item: Producto) {
-    if (item.cantidad > 0) {
-      item.cantidad--;
+  ngOnDestroy() {
+    this.cartSubscription?.unsubscribe();
+  }
+
+  incrementar(item: CartItem) {
+    const updatedItem = { ...item, cantidad: item.cantidad + 1 };
+    this.cartService.addToCart(updatedItem);
+  }
+
+  decrementar(item: CartItem) {
+    if (item.cantidad > 1) {
+      const updatedItem = { ...item, cantidad: item.cantidad - 1 };
+      this.cartService.addToCart(updatedItem);
+    } else {
+      this.cartService.removeFromCart(item.id);
     }
   }
 
-  // Calcular total
-  calcularTotal() {
-    return this.carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
-  }
-
   finalizarCompra() {
-    alert('Compra finalizada por un total de: $' + this.calcularTotal());
+    if (this.carrito.length === 0) {
+      alert('El carrito está vacío');
+      return;
+    }
+
+    try {
+      const pedido = {
+        items: this.carrito,
+        total: this.total,
+        fecha: new Date().toISOString()
+      };
+
+      this.cartService.clearCart();
+
+      // Marcar mesa como ocupada si hay mesaId en el estado de navegación
+      const navigation = window.history.state;
+      if (navigation && navigation.mesaId) {
+        const event = new CustomEvent('mesaOcupada', {
+          detail: { mesaId: navigation.mesaId, pedido }
+        });
+        window.dispatchEvent(event);
+      }
+
+      alert(`✅ Compra finalizada por un total de: $${this.total.toLocaleString()}`);
+      this.router.navigate(['/home']);
+    } catch (error) {
+      console.error('Error al finalizar compra:', error);
+      alert('Error al procesar la compra. Intente nuevamente.');
+    }
   }
 }

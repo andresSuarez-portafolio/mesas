@@ -2,19 +2,30 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonCard,
   IonCardHeader,
   IonCardTitle,
   IonCardContent,
   IonIcon,
-  IonButtons,
+  IonButton,
+  IonInput,
+  IonItem,
+  IonFooter,
+  IonLabel
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { addIcons } from 'ionicons';
-import { restaurantOutline, gridOutline, timeOutline } from 'ionicons/icons';
+import {
+  restaurantOutline,
+  gridOutline,
+  timeOutline,
+  add,
+  remove,
+  addCircleOutline,
+} from 'ionicons/icons';
 
 // Interfaces para tipado fuerte
 interface Mesa {
@@ -42,21 +53,26 @@ interface SedeMesas {
   imports: [
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonCard,
     IonCardHeader,
+    IonCardTitle,
     IonCardContent,
     IonIcon,
-    IonButtons,
+    IonButton,
+    IonInput,
+    IonItem,
+    IonFooter,
+    IonLabel,
     CommonModule,
     RouterModule,
-    IonCardTitle
-],
+    FormsModule,
+  ],
 })
 export class HomePage implements OnInit, OnDestroy {
   isDark = false;
-  private animationFrameId: number | null = null;
+  private animationFrameIds: number[] = [];
+  numeroMesaInput: string = '';
 
   data: SedeMesas = {
     sede_id: 1,
@@ -99,31 +115,105 @@ export class HomePage implements OnInit, OnDestroy {
     ],
   };
 
+  private mesaOcupadaHandler = (event: any) => {
+    const { mesaId, pedido } = event.detail;
+    this.occupyMesa(mesaId);
+    const mesa = this.data.mesas.find((m) => m.idm === mesaId);
+    if (mesa) {
+      mesa.id_pedido = pedido;
+    }
+  };
+
   constructor() {
     this.loadThemePreference();
     this.applyTheme();
-    
-    // This is the new part to add the icons
+
     addIcons({
       restaurantOutline,
       gridOutline,
-      timeOutline
+      timeOutline,
+      add,
+      remove,
+      addCircleOutline,
     });
   }
 
-  ngOnInit(): void {
-    this.animateCount(this.data.total, 1500, (val) => (this.data.total = val));
-    this.animateCount(this.data.libres, 1500, (val) => (this.data.libres = val));
-    this.animateCount(this.data.ocupadas, 1500, (val) => (this.data.ocupadas = val));
-  }
-
-  ngOnDestroy(): void {
-    if (this.animationFrameId) {
-      cancelAnimationFrame(this.animationFrameId);
+  occupyMesa(mesaId: number): void {
+    const mesa = this.data.mesas.find((m) => m.idm === mesaId);
+    if (mesa && mesa.estado === 'libre') {
+      mesa.estado = 'ocupada';
+      this.data.libres--;
+      this.data.ocupadas++;
+      mesa.fecha = new Date().toISOString();
     }
   }
 
-  
+  freeMesa(mesaId: number): void {
+    const mesa = this.data.mesas.find((m) => m.idm === mesaId);
+    if (mesa && mesa.estado === 'ocupada') {
+      mesa.estado = 'libre';
+      this.data.libres++;
+      this.data.ocupadas--;
+      mesa.fecha = null;
+      mesa.id_pedido = null;
+    }
+  }
+
+  ngOnInit(): void {
+    // Animar contadores de forma optimizada
+    this.animateCounters();
+
+    // Agregar event listener correctamente
+    window.addEventListener('mesaOcupada', this.mesaOcupadaHandler);
+  }
+
+  ngOnDestroy(): void {
+    // Limpiar todas las animaciones
+    this.animationFrameIds.forEach(id => cancelAnimationFrame(id));
+    this.animationFrameIds = [];
+
+    // Remover event listener correctamente
+    window.removeEventListener('mesaOcupada', this.mesaOcupadaHandler);
+  }
+
+  addMesaPorNumero(): void {
+    const numeroMesa = this.numeroMesaInput.trim();
+
+    if (!numeroMesa) {
+      alert('Por favor, ingrese un número de mesa.');
+      return;
+    }
+
+    if (!/^\d+$/.test(numeroMesa)) {
+      alert('El número de mesa debe ser numérico.');
+      return;
+    }
+
+    const mesaExistente = this.data.mesas.find((m) => m.numero_mesa === numeroMesa);
+    if (mesaExistente) {
+      alert(`La mesa número ${numeroMesa} ya existe.`);
+      return;
+    }
+
+    const newId = this.data.mesas.length > 0
+      ? Math.max(...this.data.mesas.map((m) => m.idm)) + 1
+      : 1;
+
+    const newMesa: Mesa = {
+      idm: newId,
+      numero_mesa: numeroMesa,
+      estado: 'libre',
+      id_pedido: null,
+      fecha: null,
+      updated_at: new Date().toISOString(),
+    };
+
+    this.data.mesas.push(newMesa);
+    this.data.total++;
+    this.data.libres++;
+    this.numeroMesaInput = '';
+  }
+
   private applyTheme(): void {
     const body = document.body;
     body.classList.toggle('dark-theme', this.isDark);
@@ -139,15 +229,33 @@ export class HomePage implements OnInit, OnDestroy {
     }
   }
 
-  private animateCount(target: number, duration: number, callback: (val: number) => void): void {
+  private animateCounters(): void {
+    const targets = [
+      { value: this.data.total, setter: (val: number) => this.data.total = val },
+      { value: this.data.libres, setter: (val: number) => this.data.libres = val },
+      { value: this.data.ocupadas, setter: (val: number) => this.data.ocupadas = val }
+    ];
+
+    targets.forEach(({ value, setter }) => {
+      this.animateCount(value, 1500, setter);
+    });
+  }
+
+  private animateCount(
+    target: number,
+    duration: number,
+    callback: (val: number) => void
+  ): void {
     let start = 0;
     const increment = target / (duration / 16);
+    let animationId: number;
 
     const step = () => {
       start += increment;
       if (start < target) {
         callback(Math.floor(start));
-        this.animationFrameId = requestAnimationFrame(step);
+        animationId = requestAnimationFrame(step);
+        this.animationFrameIds.push(animationId);
       } else {
         callback(target);
       }

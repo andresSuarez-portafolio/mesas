@@ -1,5 +1,6 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { Location } from '@angular/common';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { CartService, CartItem } from '../services/cart.service';
+import { ProductosService, Producto, Precio } from '../services/productos.service';
 import {
   IonIcon,
   IonHeader,
@@ -9,37 +10,13 @@ import {
   IonButton,
   IonButtons,
   IonFab,
-  IonFabButton,
-  IonFooter
+  IonFabButton
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router'; // ✅ Importar Router
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 
-interface Precio {
-  idpre: number;
-  tipo_prod: string;
-  precio: number;
-  cantidad: number;
-}
 
-interface Producto {
-  id_pro: number;
-  nombre: string;
-  prefijo: string;
-  descript: string;
-  cat: number;
-  img: string;
-  disponible: number;
-  inventariable: number;
-  tcomida: string | null;
-  precios: Precio[];
-}
-
-interface Mesa {
-  idm: number;
-  estado: 'libre' | 'ocupada';
-  nombre: string | null;
-}
 
 interface Categoria {
   id: string;
@@ -54,20 +31,19 @@ interface Categoria {
   styleUrls: ['./catalogo.component.scss'],
   standalone: true,
   imports: [
-    IonFooter,
-    IonFabButton,
-    IonFab,
-    IonButtons,
-    IonContent,
-    IonToolbar,
-    IonTitle,
     IonHeader,
+    IonTitle,
+    IonToolbar,
+    IonContent,
+    IonButton,
+    IonButtons,
+    IonFab,
+    IonFabButton,
     CommonModule,
-    IonIcon,
-    IonButton
+    IonIcon
   ],
 })
-export class CatalogoComponent implements OnInit {
+export class CatalogoComponent implements OnInit, OnDestroy {
   @Input() mesaId: number | null = null;
 
   categorias: Categoria[] = [
@@ -79,62 +55,61 @@ export class CatalogoComponent implements OnInit {
   selectedCat = 'todos';
   productos: Producto[] = [];
   productosFiltrados: Producto[] = [];
+  private cartSubscription: Subscription | undefined;
+  cartItemCount = 0;
 
-  mesas: Mesa[] = [
-    { idm: 1, estado: 'libre', nombre: null },
-    { idm: 2, estado: 'libre', nombre: null },
-    { idm: 3, estado: 'libre', nombre: null },
-    { idm: 4, estado: 'libre', nombre: null },
-  ];
+  constructor(
+    private router: Router,
+    private cartService: CartService,
+    private productosService: ProductosService,
+    private activatedRoute: ActivatedRoute
+  ) {}
 
-  constructor(private location: Location, private router: Router) {} // ✅ Agregar Router
+  ngOnInit(): void {
+    // Obtenemos el ID de la mesa de la URL
+    this.activatedRoute.paramMap.subscribe(params => {
+      const id = params.get('mesaId');
+      this.mesaId = id ? +id : null;
+    });
 
-  ngOnInit() {
     this.productos = this.inicializarProductos();
     this.productosFiltrados = [...this.productos];
+    this.sincronizarCantidadesDesdeCarrito();
+
+    // Suscribirse a cambios en el carrito
+    this.cartSubscription = this.cartService.cart$.subscribe(() => {
+      this.sincronizarCantidadesDesdeCarrito();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.cartSubscription?.unsubscribe();
   }
 
   private inicializarProductos(): Producto[] {
-    return [
-      {
-        id_pro: 1,
-        nombre: 'Arroz Especial con todas las carnes',
-        prefijo: 'Aespecial',
-        descript: 'Delicioso Arroz con todas las carnes',
-        cat: 1,
-        img: 'assets/bambu.jpg',
-        disponible: 1,
-        inventariable: 0,
-        tcomida: null,
-        precios: [
-          { idpre: 2, tipo_prod: 'Mediano', precio: 30000, cantidad: 0 },
-          { idpre: 1, tipo_prod: 'Cuarto', precio: 20000, cantidad: 0 },
-          { idpre: 3, tipo_prod: 'Entero', precio: 50000, cantidad: 0 },
-        ],
-      },
-      {
-        id_pro: 2,
-        nombre: 'Chop Suey Especial',
-        prefijo: 'ChopEspecial',
-        descript: 'Delicioso Chop Suey con verduras frescas',
-        cat: 2,
-        img: 'assets/hei.png',
-        disponible: 1,
-        inventariable: 0,
-        tcomida: null,
-        precios: [
-          { idpre: 4, tipo_prod: 'Mediano', precio: 25000, cantidad: 0 },
-          { idpre: 5, tipo_prod: 'Entero', precio: 40000, cantidad: 0 },
-        ],
-      },
-    ];
+    // Cargar productos desde el servicio
+    return this.productosService.getProductos();
   }
 
-  goBack() {
-    this.location.back();
+  private sincronizarCantidadesDesdeCarrito(): void {
+    const cartItems = this.cartService.getCartItems();
+    const cartItemsMap = new Map(cartItems.map(item => [item.id, item.cantidad]));
+
+    this.productos.forEach(prod => {
+      prod.precios.forEach(precio => {
+        precio.cantidad = cartItemsMap.get(precio.idpre) || 0;
+      });
+    });
+
+    // Calcular el total de items en el carrito
+    this.cartItemCount = cartItems.reduce((total, item) => total + item.cantidad, 0);
   }
 
-  selectCat(catId: string) {
+  goBack(): void {
+    this.router.navigate(['/home']);
+  }
+
+  selectCat(catId: string): void {
     this.selectedCat = catId;
     const categoria = this.categorias.find(c => c.id === catId);
 
@@ -145,13 +120,31 @@ export class CatalogoComponent implements OnInit {
     }
   }
 
-  agregarCantidad(precio: Precio) {
+  agregarCantidad(precio: Precio): void {
     precio.cantidad++;
+    this.sincronizarConServicio(precio);
   }
 
-  disminuirCantidad(precio: Precio) {
+  disminuirCantidad(precio: Precio): void {
     if (precio.cantidad > 0) {
       precio.cantidad--;
+      this.sincronizarConServicio(precio);
+    }
+  }
+
+  private sincronizarConServicio(precio: Precio): void {
+    const productoPadre = this.productos.find(p => p.precios.some(pr => pr.idpre === precio.idpre));
+    if (productoPadre) {
+      const item: CartItem = {
+        id: precio.idpre,
+        nombre: `${productoPadre.nombre} - ${precio.tipo_prod}`,
+        descripcion: productoPadre.descript,
+        precio: precio.precio,
+        cantidad: precio.cantidad,
+        imagen: productoPadre.img
+      };
+
+      this.cartService.addToCart(item);
     }
   }
 
@@ -164,15 +157,15 @@ export class CatalogoComponent implements OnInit {
       .filter(producto => producto.precios.length > 0);
   }
 
-  // ✅ Botón flotante
-  agregarProducto() {
-    console.log('👉 Agregar producto nuevo');
-    this.router.navigate(['/agregar']); // 👉 redirige a la página agregar
+  agregarProducto(): void {
+    this.router.navigate(['/agregar']);
   }
 
-  // ✅ Nuevo método para el carrito
-  verCarrito() {
-    console.log('🛒 Ver carrito');
-    this.router.navigate(['/carrito']); // 👉 redirige a la página carrito
+  verCarrito(): void {
+    if (this.mesaId !== null) {
+      this.router.navigate(['/carrito'], { state: { mesaId: this.mesaId } });
+    } else {
+      this.router.navigate(['/carrito']);
+    }
   }
 }

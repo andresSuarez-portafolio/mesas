@@ -1,114 +1,148 @@
+/* -------------------------------
+   ENCABEZADO
+-------------------------------- */
 ion-header {
-  --background: #fff;
-  border-bottom: 1px solid #eee;
+  --background: #000000; /* Fondo del header (negro) */
+  border-bottom: 1px solid #000000; /* Línea divisoria abajo */
 
   ion-title {
-    font-weight: 700;
-    color: #111;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-weight: 700; /* Hace el texto más grueso */
+    color: #ffffff !important; /* Color del texto del título en blanco */
+    text-transform: uppercase; /* Convierte el texto a MAYÚSCULAS */
+    letter-spacing: 1px; /* Espaciado entre letras */
   }
 }
 
+/* -------------------------------
+   CONTENIDO PRINCIPAL
+-------------------------------- */
 ion-content {
-  --background: #f8f9fa;
+  --background: #ffffff; /* Fondo blanco para coherencia con el catálogo */
 }
 
+/* -------------------------------
+   LISTA DE PRODUCTOS
+-------------------------------- */
 ion-list {
-  background: transparent;
-  margin-top: 12px;
+  background: #00000075; /* Fondo gris semi-transparente */
+  margin-top: 1px; /* Espacio superior mínimo */
 }
 
 ion-item {
-  border-radius: 12px;
-  margin: 8px 0;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  align-items: flex-start;
+  border-radius: 12px; /* Bordes redondeados */
+  margin: 8px 0; /* Espaciado entre items */
+  background: #000; /* Fondo negro de cada tarjeta */
+  box-shadow: 0 2px 6px rgba(255, 255, 255, 0.452); /* Sombra blanca sutil */
+  align-items: flex-start; /* Alinea los elementos arriba */
 
+  /* Imagen en miniatura */
   ion-thumbnail img {
-    border-radius: 10px;
-    object-fit: cover;
+    border-radius: 10px; /* Bordes redondeados */
+    object-fit: cover; /* Ajusta imagen sin deformar */
   }
 
+  /* Texto dentro de cada item */
   ion-label {
     h2 {
-      font-weight: 600;
-      font-size: 16px;
-      margin-bottom: 4px;
-      color: #222;
+      font-weight: 600; /* Texto intermedio en negrita */
+      font-size: 16px; /* Tamaño de título */
+      margin-bottom: 4px; /* Espacio inferior */
+      color: #000000; /* Color del título */
     }
 
     p {
-      font-size: 14px;
-      margin: 0;
-      color: #666;
+      font-size: 14px; /* Texto secundario más pequeño */
+      margin: 0; /* Sin margen extra */
+      color: #000000; /* Color del texto secundario */
     }
 
     strong {
-      color: #ff8c00; /* precio en naranja */
-      font-size: 15px;
+      color: #ff8c00; /* Resalta precios en naranja */
+      font-size: 15px; /* Un poco más grande que el texto */
     }
   }
 
+  /* -------------------------------
+     CONTADOR (Botones + cantidad)
+  -------------------------------- */
   .contador {
-    display: flex;
+    display: flex; /* Alinea en fila */
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: 6px; /* Espacio entre botones y cantidad */
 
     ion-button {
-      --border-radius: 8px;
-      --padding-start: 8px;
-      --padding-end: 8px;
-      height: 32px;
-      font-size: 18px;
+      --border-radius: 8px; /* Bordes ligeramente redondeados */
+      --padding-start: 8px; /* Espacio interno izquierda */
+      --padding-end: 8px; /* Espacio interno derecha */
+      height: 32px; /* Alto fijo */
+      font-size: 18px; /* Tamaño del icono/texto */
+      --background: #fff; /* Fondo blanco */
+      --color: #000; /* Texto/icono negro */
     }
 
     ion-badge {
-      font-size: 14px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      min-width: 28px;
-      text-align: center;
+      font-size: 14px; /* Tamaño del número */
+      padding: 6px 10px; /* Espacio interno */
+      border-radius: 8px; /* Bordes redondeados */
+      min-width: 28px; /* Ancho mínimo (para no encogerse) */
+      text-align: center; /* Centra el número */
     }
   }
 }
 
+/* -------------------------------
+   ESTILO DE CARRITO VACÍO
+-------------------------------- */
 .empty-carrito {
-  text-align: center;
-  margin-top: 80px;
-  color: #888;
+  text-align: center; /* Centra todo el contenido */
+  margin-top: 80px; /* Baja el bloque hacia abajo */
+  color: #888; /* Texto gris apagado */
 
   ion-icon {
-    font-size: 60px;
-    color: #bbb;
-    margin-bottom: 10px;
+    font-size: 60px; /* Icono grande */
+    color: #bbb; /* Gris claro */
+    margin-bottom: 10px; /* Espacio debajo del icono */
   }
 
   p {
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 16px; /* Texto normal */
+    font-weight: 500; /* Semi-negrita */
   }
 }
 
+/* -------------------------------
+   TARJETA TOTAL COMPRA
+-------------------------------- */
 ion-card {
-  border-radius: 14px;
-  margin-top: 16px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 14px; /* Bordes redondeados */
+  margin-top: 16px; /* Espaciado superior */
+  background: #000; /* Fondo negro */
+  box-shadow: 0 3px 10px rgba(255, 255, 255, 0.1); /* Sombra suave clara */
 
   ion-card-content {
     h2 {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      color: #111;
-      text-align: center;
+      font-size: 18px; /* Tamaño del texto del total */
+      font-weight: bold; /* Negrita fuerte */
+      margin-bottom: 12px; /* Espacio debajo */
+      color: #fff; /* Texto blanco */
+      text-align: center; /* Centrado */
     }
 
     ion-button {
-      font-weight: 600;
-      --border-radius: 10px;
+      font-weight: 600; /* Texto más fuerte */
+      --border-radius: 12px; /* Bordes redondeados */
+      --background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%); /* Gradiente verde */
+      --color: #ffffff; /* Texto blanco */
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); /* Sombra verde */
+      height: 45px; /* Altura del botón */
+      font-size: 15px; /* Tamaño de texto */
+    }
+
+    ion-button:hover {
+      --background: linear-gradient(135deg, #047857 0%, #10b981 50%, #059669 100%);
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
     }
   }
 }

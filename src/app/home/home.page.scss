@@ -261,3 +261,52 @@ ion-card:hover {
   font-size: 3vw;
   color: #666;
 }
+
+/* 🆕 Nuevos estilos para el pie de página y el input */
+ion-footer {
+  --background: #fff;
+  border-top: 0.2vw solid #ddd;
+}
+
+ion-footer ion-toolbar {
+  --background: #f8f9fa;
+  --min-height: 12vw;
+  display: flex;
+  align-items: center;
+  padding: 0 4vw;
+}
+
+ion-footer ion-item {
+  --background: transparent;
+  width: 100%;
+  --inner-padding-end: 0;
+  padding: 0;
+}
+
+ion-footer ion-input {
+  --padding-start: 2vw;
+  --padding-end: 2vw;
+  font-size: 4vw;
+  --color: var(--main-text);
+}
+
+ion-footer ion-label {
+  font-size: 3.5vw;
+  font-weight: bold;
+  color: var(--summary-text);
+  margin-bottom: 1vw;
+}
+
+ion-footer ion-button {
+  --background: #111;
+  --color: #fff;
+  --border-radius: 2vw;
+  height: 8vw;
+  font-size: 4vw;
+  margin-left: 2vw;
+}
+
+ion-footer ion-button ion-icon {
+  font-size: 5vw;
+  margin-right: 1vw;
+}

@@ -1,14 +1,12 @@
 <ion-header>
-  <ion-toolbar color="dark">
-    <!-- Botón de volver -->
+  <ion-toolbar>
+    <!-- Botón de retroceso visible -->
     <ion-buttons slot="start">
       <ion-button fill="clear" class="back-btn" (click)="goBack()">
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-
-    <!-- Título -->
-    <ion-title>Menú</ion-title>
+    <ion-title>CATÁLOGO</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -24,7 +22,7 @@
       size="small"
       color="medium"
     >
-      <ion-icon [name]="cat.icon"></ion-icon>
+      <ion-icon [name]="cat.icon" slot="start"></ion-icon>
       <span>{{ cat.label }}</span>
     </ion-button>
   </div>
@@ -33,10 +31,8 @@
   <div class="productos-list">
     <div class="producto-card" *ngFor="let prod of productosFiltrados">
       
-      <!-- Imagen -->
       <img [src]="prod.img" [alt]="prod.nombre" class="producto-img" />
 
-      <!-- Información -->
       <div class="producto-info">
         
         <div class="producto-details">
@@ -44,7 +40,6 @@
           <p class="desc">{{ prod.descript }}</p>
         </div>
 
-        <!-- Precios y contador -->
         <div class="precios-contador-container">
           <div class="precios-item" *ngFor="let precio of prod.precios">
             
@@ -57,11 +52,11 @@
 
             <div class="contador-container">
               <ion-button fill="solid" size="small" (click)="disminuirCantidad(precio)" color="danger">
-                -
+                <ion-icon name="remove-outline"></ion-icon>
               </ion-button>
               <span class="cantidad">{{ precio.cantidad || 0 }}</span>
               <ion-button fill="solid" size="small" (click)="agregarCantidad(precio)" color="success">
-                +
+                <ion-icon name="add-outline"></ion-icon>
               </ion-button>
             </div>
 
@@ -74,16 +69,16 @@
 
 </ion-content>
 
-<!-- 📌 Botón flotante para AGREGAR (izquierda abajo) -->
+<!-- FAB Botones flotantes -->
 <ion-fab vertical="bottom" horizontal="start" slot="fixed">
   <ion-fab-button color="tertiary" (click)="agregarProducto()">
-    <ion-icon name="add"></ion-icon>
+    <ion-icon name="add-outline"></ion-icon>
   </ion-fab-button>
 </ion-fab>
 
-<!-- 📌 Botón flotante para CARRITO (derecha abajo) -->
 <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-  <ion-fab-button color="success" (click)="verCarrito()">
+  <ion-fab-button color="success" (click)="verCarrito()" [class.has-items]="cartItemCount > 0">
     <ion-icon name="cart-outline"></ion-icon>
+    <div class="cart-badge" *ngIf="cartItemCount > 0">{{ cartItemCount }}</div>
   </ion-fab-button>
 </ion-fab>

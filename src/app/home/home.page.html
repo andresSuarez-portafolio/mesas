@@ -55,7 +55,38 @@
           <ion-icon name="time-outline"></ion-icon>
           <span>{{ mesa.fecha }}</span>
         </div>
+
+        <ion-button
+          *ngIf="mesa.estado === 'libre'"
+          expand="block"
+          color="success"
+          (click)="occupyMesa(mesa.idm); $event.stopPropagation()"
+        >
+          Ocupar
+        </ion-button>
+
+        <ion-button
+          *ngIf="mesa.estado === 'ocupada'"
+          expand="block"
+          color="danger"
+          (click)="freeMesa(mesa.idm); $event.stopPropagation()"
+        >
+          Desocupar
+        </ion-button>
       </ion-card-content>
     </ion-card>
   </div>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-label position="floating">Número de Mesa</ion-label>
+      <ion-input [(ngModel)]="numeroMesaInput" type="text" placeholder=""></ion-input>
+      <ion-button slot="end" (click)="addMesaPorNumero()">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        Agregar
+      </ion-button>
+    </ion-item>
+  </ion-toolbar>
+</ion-footer>

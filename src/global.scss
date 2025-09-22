@@ -1,15 +1,8 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+/* -------------------------------------------------------
+   App Global CSS
+   ------------------------------------------------------- */
 
-/* Core CSS required for Ionic components to work properly */
+/* Core CSS required for Ionic components */
 @import "@ionic/angular/css/core.css";
 
 /* Basic CSS for apps built with Ionic */
@@ -18,25 +11,69 @@
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* 🎨 Variables globales de colores */
+:root {
+  --color-bg: #121212;
+  --color-card: #1a1a1a;
+  --color-border: #444;
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #bbb;
+  --color-accent: #ffd700;
+  --color-success: #43a047;
+  --color-danger: #e53935;
+  --radius-md: 12px;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
-/* Forzar fondo blanco en toda la app */
-html, body, ion-app, ion-page {
-  background: #ffffff !important;
-  color: #111 !important;
+/* 🔧 FORZAR HEADERS NEGROS EN TODAS LAS PÁGINAS */
+app-catalogo ion-header,
+app-carrito ion-header,
+app-agregar ion-header {
+  --background: #000000 !important;
+  background: #000000 !important;
+  z-index: 9999 !important;
+}
+
+app-catalogo ion-header ion-toolbar,
+app-carrito ion-header ion-toolbar,
+app-agregar ion-header ion-toolbar {
+  --background: #000000 !important;
+  background: #000000 !important;
+  --color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+app-catalogo ion-header ion-title,
+app-carrito ion-header ion-title,
+app-agregar ion-header ion-title {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+
+/* CSS adicional para asegurar que los headers sean negros */
+:host app-catalogo ion-header,
+:host app-carrito ion-header,
+:host app-agregar ion-header {
+  background: #000000 !important;
+}
+
+:host app-catalogo ion-header ion-toolbar,
+:host app-carrito ion-header ion-toolbar,
+:host app-agregar ion-header ion-toolbar {
+  background: #000000 !important;
+  --background: #000000 !important;
+}
+
+:host app-catalogo ion-header ion-title,
+:host app-carrito ion-header ion-title,
+:host app-agregar ion-header ion-title {
+  color: #ffffff !important;
 }

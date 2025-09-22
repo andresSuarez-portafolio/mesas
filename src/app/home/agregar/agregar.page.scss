@@ -1,75 +1,109 @@
+/* -------------------------------
+   ENCABEZADO
+-------------------------------- */
 ion-header {
-  --background: #fff;
-  border-bottom: 1px solid #eee;
+  --background: #000000; /* Color de fondo del header */
+  border-bottom: 1px solid #000000; /* Línea divisoria inferior */
 
   ion-title {
-    font-weight: 700;
-    color: #111;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 700; /* Grosor del texto del título */
+    color: #ffffff !important; /* Color del texto del título en blanco */
+    text-transform: uppercase; /* Convierte el texto en mayúsculas */
+    letter-spacing: 0.5px; /* Espaciado entre letras */
   }
 }
 
+/* -------------------------------
+   CONTENIDO PRINCIPAL
+-------------------------------- */
 ion-content {
-  --background: #f8f9fa;
+  --background: #ffffff; /* Fondo blanco para coherencia con el catálogo */
 }
 
+/* -------------------------------
+   TARJETA CONTENEDORA DEL FORM
+-------------------------------- */
 ion-card {
-  border-radius: 14px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  margin-top: 20px;
+  border-radius: 14px; /* Bordes redondeados */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.374); /* Sombra suave */
+  margin-top: 20px; /* Espacio superior */
 
   ion-card-header {
-    text-align: center;
-    padding-bottom: 10px;
+    text-align: center; /* Centra el texto */
+    padding-bottom: 10px; /* Espaciado inferior */
 
     ion-card-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #111;
+      font-size: 18px; /* Tamaño del título */
+      font-weight: 700; /* Grosor del título */
+      color: #000000; /* Color del título */
     }
 
     ion-card-subtitle {
-      font-size: 14px;
-      color: #777;
+      font-size: 14px; /* Tamaño del subtítulo */
+      color: #030303; /* Color del subtítulo */
     }
   }
 
   ion-card-content {
-    padding: 16px;
+    padding: 16px; /* Relleno interno de la tarjeta */
   }
 }
 
-/* Estilo de los inputs */
+/* -------------------------------
+   CAMPOS DE FORMULARIO
+-------------------------------- */
 ion-item {
-  --background: #fff;
-  --border-radius: 12px;
-  margin: 10px 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  --background: #ffffff; /* Fondo blanco del input */
+  --border-radius: 12px; /* Bordes redondeados del input */
+  margin: 10px 0; /* Separación entre inputs */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.144); /* Sombra ligera */
 
   ion-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #444;
+    font-size: 14px; /* Tamaño de texto de la etiqueta */
+    font-weight: 500; /* Grosor del texto de la etiqueta */
+    color: #000000; /* Color de la etiqueta */
   }
 
   ion-input,
   ion-textarea {
-    font-size: 15px;
-    color: #111;
-    margin-top: 6px;
+    font-size: 15px; /* Tamaño de texto del input */
+    color: #111; /* Color del texto dentro del input */
+    margin-top: 6px; /* Espaciado superior dentro del campo */
   }
 }
 
-/* Botón guardar */
-ion-button {
+/* -------------------------------
+   SELECTS (Categoría y Tipo de Producto)
+-------------------------------- */
+ion-select {
+  --background: #ffffff;
   --border-radius: 12px;
-  font-weight: 600;
-  margin-top: 18px;
-  height: 45px;
+  --color: #333333;
   font-size: 15px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* -------------------------------
+   BOTÓN GUARDAR
+-------------------------------- */
+ion-button {
+  --border-radius: 12px; /* Bordes redondeados */
+  font-weight: 600; /* Grosor del texto */
+  margin-top: 18px; /* Espaciado superior */
+  height: 45px; /* Altura del botón */
+  font-size: 15px; /* Tamaño de texto */
+  --background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%); /* Gradiente verde */
+  --color: #ffffff; /* Texto blanco */
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); /* Sombra verde */
 
   ion-icon {
-    font-size: 18px;
+    font-size: 18px; /* Tamaño del ícono dentro del botón */
   }
+}
+
+ion-button:hover {
+  --background: linear-gradient(135deg, #047857 0%, #10b981 50%, #059669 100%);
+  transform: scale(1.02);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
 }
